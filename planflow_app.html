@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlanFlow - Quản Lý Kế Hoạch Công Việc</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Tùy chỉnh thanh cuộn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .dark::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    .dark::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 h-full flex flex-col transition-colors duration-200">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <div class="flex items-center space-x-3">
+          <div class="bg-gradient-to-tr from-primary-600 to-indigo-600 text-white p-2.5 rounded-xl shadow-md shadow-primary-500/20">
+            <i class="fa-solid fa-chart-line text-xl"></i>
+          </div>
+          <div>
+            <span class="text-xl font-bold bg-gradient-to-r from-primary-600 to-indigo-600 bg-clip-text text-transparent">PlanFlow</span>
+            <span class="text-xs block text-slate-400 dark:text-slate-500 font-medium">Làm việc thông minh hơn</span>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center space-x-3">
+          <!-- Quick Add Button -->
+          <button onclick="openTaskModal()" class="flex items-center space-x-1.5 bg-primary-600 hover:bg-primary-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-sm transition-all hover:shadow-md active:scale-95">
+            <i class="fa-solid fa-plus"></i>
+            <span class="hidden sm:inline">Việc Mới</span>
+          </button>
+          
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors" title="Chuyển chế độ Sáng/Tối">
+            <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+          </button>
+
+          <!-- Reset Data Button -->
+          <button onclick="confirmResetData()" class="p-2.5 rounded-xl text-rose-500 hover:text-rose-700 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors" title="Đặt lại dữ liệu mẫu">
+            <i class="fa-solid fa-rotate-right text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TAB NAVIGATION (Sticky beneath header on scroll) -->
+  <nav class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-16 z-20 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex space-x-1 py-2 overflow-x-auto no-scrollbar scroll-smooth">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150">
+          <i class="fa-solid fa-cube text-base"></i>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="switchTab('tasks')" id="tab-tasks" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150">
+          <i class="fa-solid fa-list-check text-base"></i>
+          <span>Công việc</span>
+        </button>
+        <button onclick="switchTab('week')" id="tab-week" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150">
+          <i class="fa-solid fa-calendar-week text-base"></i>
+          <span>Tuần</span>
+        </button>
+        <button onclick="switchTab('month')" id="tab-month" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150">
+          <i class="fa-solid fa-calendar-days text-base"></i>
+          <span>Tháng</span>
+        </button>
+        <button onclick="switchTab('reports')" id="tab-reports" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-150">
+          <i class="fa-solid fa-chart-pie text-base"></i>
+          <span>Báo cáo</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 sm:pb-8">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="content-dashboard" class="tab-content hidden space-y-6">
+      <!-- Welcome card -->
+      <div class="bg-gradient-to-r from-primary-600 to-indigo-600 rounded-2xl p-6 text-white shadow-lg shadow-indigo-500/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold">Chào mừng trở lại với PlanFlow! 👋</h1>
+          <p class="text-primary-100 mt-1 text-sm">Hôm nay là <span id="current-date-str" class="font-semibold"></span>. Hãy xem các nhiệm vụ cần hoàn thành của bạn.</p>
+        </div>
+        <div class="flex gap-2">
+          <div class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl text-center min-w-[80px]">
+            <span id="dash-quick-pending" class="block text-xl font-bold">0</span>
+            <span class="text-xs text-primary-200">Cần làm</span>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl text-center min-w-[80px]">
+            <span id="dash-quick-overdue" class="block text-xl font-bold text-rose-300">0</span>
+            <span class="text-xs text-rose-200">Trễ hạn</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kpis grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60">
+          <div class="flex justify-between items-start text-slate-400">
+            <span class="text-xs font-semibold uppercase tracking-wider">Tổng công việc</span>
+            <span class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400"><i class="fa-solid fa-briefcase"></i></span>
+          </div>
+          <p id="kpi-total" class="text-2xl font-bold mt-2">0</p>
+          <span class="text-xs text-slate-400">Tất cả thời gian</span>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60">
+          <div class="flex justify-between items-start text-slate-400">
+            <span class="text-xs font-semibold uppercase tracking-wider">Đang thực hiện</span>
+            <span class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400"><i class="fa-solid fa-spinner"></i></span>
+          </div>
+          <p id="kpi-doing" class="text-2xl font-bold mt-2">0</p>
+          <span class="text-xs text-amber-500 font-medium">Đang triển khai</span>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60">
+          <div class="flex justify-between items-start text-slate-400">
+            <span class="text-xs font-semibold uppercase tracking-wider">Đã hoàn thành</span>
+            <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-circle-check"></i></span>
+          </div>
+          <p id="kpi-completed" class="text-2xl font-bold mt-2">0</p>
+          <span class="text-xs text-emerald-500 font-medium">Mục tiêu đạt được</span>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60">
+          <div class="flex justify-between items-start text-slate-400">
+            <span class="text-xs font-semibold uppercase tracking-wider">Quá hạn</span>
+            <span class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400"><i class="fa-solid fa-triangle-exclamation"></i></span>
+          </div>
+          <p id="kpi-overdue" class="text-2xl font-bold mt-2">0</p>
+          <span class="text-xs text-rose-500 font-medium">Cần xử lý gấp</span>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60">
+          <div class="flex justify-between items-start text-slate-400">
+            <span class="text-xs font-semibold uppercase tracking-wider">Tỷ lệ hoàn thành</span>
+            <span class="p-1.5 rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400"><i class="fa-solid fa-percent"></i></span>
+          </div>
+          <p id="kpi-rate" class="text-2xl font-bold mt-2">0%</p>
+          <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-2.5 overflow-hidden">
+            <div id="kpi-rate-bar" class="bg-purple-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aggregated Scope Section -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-800 dark:to-slate-800/50 p-4 rounded-2xl border border-blue-100/60 dark:border-slate-700/50 shadow-sm">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase text-blue-600 dark:text-blue-400 tracking-wider">💼 Công Việc Cá Nhân</span>
+            <span id="scope-count-personal" class="px-2.5 py-1 bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 rounded-xl text-xs font-extrabold">0 việc</span>
+          </div>
+          <div class="mt-4 flex justify-between items-end">
+            <div>
+              <p class="text-[10px] text-slate-400">Tỷ lệ hoàn thành</p>
+              <p id="scope-pct-personal" class="text-lg font-bold text-slate-700 dark:text-slate-200">0%</p>
+            </div>
+            <div class="w-16 h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="scope-bar-personal" class="bg-blue-500 h-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-gradient-to-br from-slate-50 to-emerald-50 dark:from-slate-800 dark:to-slate-800/50 p-4 rounded-2xl border border-emerald-100/60 dark:border-slate-700/50 shadow-sm">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase text-emerald-600 dark:text-emerald-400 tracking-wider">👥 Công Việc Nhóm</span>
+            <span id="scope-count-group" class="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-extrabold">0 việc</span>
+          </div>
+          <div class="mt-4 flex justify-between items-end">
+            <div>
+              <p class="text-[10px] text-slate-400">Tỷ lệ hoàn thành</p>
+              <p id="scope-pct-group" class="text-lg font-bold text-slate-700 dark:text-slate-200">0%</p>
+            </div>
+            <div class="w-16 h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="scope-bar-group" class="bg-emerald-500 h-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-gradient-to-br from-slate-50 to-indigo-50 dark:from-slate-800 dark:to-slate-800/50 p-4 rounded-2xl border border-indigo-100/60 dark:border-slate-700/50 shadow-sm">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400 tracking-wider">🏛️ Công Việc Tổ Chức</span>
+            <span id="scope-count-org" class="px-2.5 py-1 bg-indigo-100 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 rounded-xl text-xs font-extrabold">0 việc</span>
+          </div>
+          <div class="mt-4 flex justify-between items-end">
+            <div>
+              <p class="text-[10px] text-slate-400">Tỷ lệ hoàn thành</p>
+              <p id="scope-pct-org" class="text-lg font-bold text-slate-700 dark:text-slate-200">0%</p>
+            </div>
+            <div class="w-16 h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="scope-bar-org" class="bg-indigo-500 h-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Urgent Tasks -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/60 flex flex-col h-[420px]">
+          <div class="flex items-center justify-between mb-4 flex-shrink-0">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <h2 class="text-base font-bold">Nhiệm Vụ Khẩn Cấp & Quan Trọng</h2>
+            </div>
+            <span class="text-xs font-semibold text-slate-400">Độ ưu tiên: Cao</span>
+          </div>
+          <div id="dash-urgent-list" class="flex-1 overflow-y-auto space-y-3 pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Category breakdown -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/60 flex flex-col h-[420px]">
+          <div class="flex items-center justify-between mb-4 flex-shrink-0">
+            <h2 class="text-base font-bold">Nhóm Công Việc</h2>
+            <i class="fa-solid fa-tags text-slate-400"></i>
+          </div>
+          <div id="dash-categories-list" class="flex-1 overflow-y-auto space-y-4 pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Tips & Shortcuts -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40 rounded-xl flex items-start space-x-3">
+          <div class="text-emerald-500 mt-0.5"><i class="fa-solid fa-lightbulb text-lg"></i></div>
+          <div>
+            <h4 class="text-sm font-bold text-emerald-800 dark:text-emerald-300">Mẹo PlanFlow</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sắp xếp mức độ ưu tiên hợp lý giúp bạn hoàn thành công việc nhanh hơn 40%.</p>
+          </div>
+        </div>
+        <div class="p-4 bg-sky-50/50 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-900/40 rounded-xl flex items-start space-x-3">
+          <div class="text-sky-500 mt-0.5"><i class="fa-solid fa-calendar-check text-lg"></i></div>
+          <div>
+            <h4 class="text-sm font-bold text-sky-800 dark:text-sky-300">Tần suất làm việc</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cập nhật tiến độ mỗi tối giúp bạn có khởi đầu ngày mới chủ động và thảnh thơi.</p>
+          </div>
+        </div>
+        <div class="p-4 bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 rounded-xl flex items-start space-x-3">
+          <div class="text-purple-500 mt-0.5"><i class="fa-solid fa-bolt text-lg"></i></div>
+          <div>
+            <h4 class="text-sm font-bold text-purple-800 dark:text-purple-300">Phím tắt nhanh</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Click vào bất kỳ ô ngày nào trong tab "Tháng" để thêm nhanh công việc cho ngày đó.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CÔNG VIỆC -->
+    <section id="content-tasks" class="tab-content hidden space-y-6">
+      <!-- Search & Filters Bar -->
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60 space-y-4">
+        <!-- Row 1: Search and Main trigger -->
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Tìm kiếm theo tên công việc, ghi chú, thành viên, phòng ban..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+          </div>
+          <div class="flex gap-2">
+            <button onclick="clearFilters()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-semibold transition-colors flex items-center space-x-1.5">
+              <i class="fa-solid fa-filter-circle-xmark"></i>
+              <span>Xóa bộ lọc</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Detail Dropdown filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Trạng thái</label>
+            <select id="filter-status" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="ALL">-- Tất cả trạng thái --</option>
+              <option value="Chưa bắt đầu">Chưa bắt đầu</option>
+              <option value="Đang làm">Đang làm</option>
+              <option value="Hoàn thành">Hoàn thành</option>
+              <option value="Tạm hoãn">Tạm hoãn</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Mức độ ưu tiên</label>
+            <select id="filter-priority" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="ALL">-- Tất cả ưu tiên --</option>
+              <option value="Cao">Cao</option>
+              <option value="Trung bình">Trung bình</option>
+              <option value="Thấp">Thấp</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Quy mô nguồn việc</label>
+            <select id="filter-scope" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="ALL">-- Tất cả quy mô --</option>
+              <option value="Cá nhân">Cá nhân</option>
+              <option value="Nhóm">Nhóm</option>
+              <option value="Tổ chức">Tổ chức</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Nhóm công việc</label>
+            <select id="filter-category" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="ALL">-- Tất cả nhóm --</option>
+              <!-- Dynamic Category option elements -->
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action & View Summary bar -->
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-slate-500"><i class="fa-solid fa-list text-xs mr-1"></i> Tìm thấy <span id="tasks-count-badge" class="font-bold text-primary-600 dark:text-primary-400">0</span> công việc</p>
+        <div class="flex space-x-2">
+          <!-- Sorting Select -->
+          <select id="sort-by" onchange="applyFilters()" class="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:outline-none">
+            <option value="dueDateAsc">Hạn gần nhất</option>
+            <option value="dueDateDesc">Hạn xa nhất</option>
+            <option value="priorityDesc">Ưu tiên cao nhất</option>
+            <option value="createdDesc">Mới tạo trước</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grid list tasks -->
+      <div id="tasks-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="tasks-empty-state" class="hidden flex-col items-center justify-center py-16 text-center">
+        <div class="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-400 dark:text-slate-500 text-3xl mb-4">
+          <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-700 dark:text-slate-300">Không tìm thấy công việc</h3>
+        <p class="text-sm text-slate-400 max-w-xs mt-1">Hãy thử xóa bộ lọc hoặc thêm một công việc mới để bắt đầu theo dõi.</p>
+        <button onclick="openTaskModal()" class="mt-4 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-sm font-semibold transition-all shadow-sm">Thêm ngay việc mới</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: TUẦN -->
+    <section id="content-week" class="tab-content hidden space-y-6">
+      <!-- Week Navigation Controls -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60">
+        <div class="flex items-center space-x-3">
+          <button onclick="changeWeek(-1)" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="text-center sm:text-left">
+            <h2 id="week-title" class="text-base font-bold">Tuần này</h2>
+            <p id="week-subtitle" class="text-xs text-slate-400">Từ ... đến ...</p>
+          </div>
+          <button onclick="changeWeek(1)" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <button onclick="goToCurrentWeek()" class="px-3.5 py-1.5 bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 border border-primary-100 dark:border-primary-900/30 rounded-xl text-xs font-semibold hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-colors">
+          Về tuần hiện tại
+        </button>
+      </div>
+
+      <!-- Weekly Grid View (Mon -> Sun) -->
+      <div class="grid grid-cols-1 md:grid-cols-7 gap-4">
+        <!-- Rendered by JS as 7 columns -->
+        <div id="week-column-1" class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col h-[550px]">
+          <div class="border-b border-slate-100 dark:border-slate-700 pb-2 mb-3 text-center">
+            <span class="text-xs font-bold text-slate-400 uppercase">Thứ Hai</span>
+            <div class="text-lg font-bold text-slate-700 dark:text-slate-200" id="week-date-1">--</div>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" id="week-tasks-1"></div>
+        </div>
+
+        <div id="week-column-2" class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col h-[550px]">
+          <div class="border-b border-slate-100 dark:border-slate-700 pb-2 mb-3 text-center">
+            <span class="text-xs font-bold text-slate-400 uppercase">Thứ Ba</span>
+            <div class="text-lg font-bold text-slate-700 dark:text-slate-200" id="week-date-2">--</div>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" id="week-tasks-2"></div>
+        </div>
+
+        <div id="week-column-3" class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col h-[550px]">
+          <div class="border-b border-slate-100 dark:border-slate-700 pb-2 mb-3 text-center">
+            <span class="text-xs font-bold text-slate-400 uppercase">Thứ Tư</span>
+            <div class="text-lg font-bold text-slate-700 dark:text-slate-200" id="week-date-3">--</div>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" id="week-tasks-3"></div>
+        </div>
+
+        <div id="week-column-4" class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col h-[550px]">
+          <div class="border-b border-slate-100 dark:border-slate-700 pb-2 mb-3 text-center">
+            <span class="text-xs font-bold text-slate-400 uppercase">Thứ Năm</span>
+            <div class="text-lg font-bold text-slate-700 dark:text-slate-200" id="week-date-4">--</div>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" id="week-tasks-4"></div>
+        </div>
+
+        <div id="week-column-5" class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col h-[550px]">
+          <div class="border-b border-slate-100 dark:border-slate-700 pb-2 mb-3 text-center">
+            <span class="text-xs font-bold text-slate-400 uppercase">Thứ Sáu</span>
+            <div class="text-lg font-bold text-slate-700 dark:text-slate-200" id="week-date-5">--</div>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" id="week-tasks-5"></div>
+        </div>
+
+        <div id="week-column-6" class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col h-[550px]">
+          <div class="border-b border-slate-100 dark:border-slate-700 pb-2 mb-3 text-center">
+            <span class="text-xs font-bold text-slate-400 uppercase">Thứ Bảy</span>
+            <div class="text-lg font-bold text-slate-700 dark:text-slate-200" id="week-date-6">--</div>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" id="week-tasks-6"></div>
+        </div>
+
+        <div id="week-column-7" class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-100 dark:border-slate-750 shadow-sm flex flex-col h-[550px]">
+          <div class="border-b border-slate-100 dark:border-slate-700 pb-2 mb-3 text-center">
+            <span class="text-xs font-bold text-rose-500 uppercase">Chủ Nhật</span>
+            <div class="text-lg font-bold text-rose-500" id="week-date-7">--</div>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" id="week-tasks-7"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: THÁNG -->
+    <section id="content-month" class="tab-content hidden space-y-6">
+      <!-- Calendar Controls -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60">
+        <div class="flex items-center space-x-3">
+          <button onclick="changeMonth(-1)" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="text-center sm:text-left">
+            <h2 id="calendar-month-year" class="text-lg font-bold">Tháng -- năm ----</h2>
+            <p class="text-xs text-slate-400">Click vào ngày bất kỳ để tạo nhanh công việc</p>
+          </div>
+          <button onclick="changeMonth(1)" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <button onclick="goToCurrentMonth()" class="px-3.5 py-1.5 bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 border border-primary-100 dark:border-primary-900/30 rounded-xl text-xs font-semibold hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-colors">
+          Tháng hiện tại
+        </button>
+      </div>
+
+      <!-- Calendar Table Grid -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/60 overflow-hidden">
+        <!-- Weekdays Header -->
+        <div class="grid grid-cols-7 bg-slate-50 dark:bg-slate-700/40 border-b border-slate-100 dark:border-slate-700 text-center py-3 font-semibold text-xs text-slate-400 uppercase tracking-wider">
+          <div>T2</div>
+          <div>T3</div>
+          <div>T4</div>
+          <div>T5</div>
+          <div>T6</div>
+          <div>T7</div>
+          <div class="text-rose-500">CN</div>
+        </div>
+
+        <!-- Grid Days -->
+        <div id="calendar-days-grid" class="grid grid-cols-7 grid-rows-6 divide-x divide-y divide-slate-100 dark:divide-slate-700/80 border-l border-t border-slate-100 dark:border-slate-700/80">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Calendar day detail popup drawer (for mobile/tablet click viewing) -->
+      <div id="calendar-day-drawer" class="hidden bg-slate-100 dark:bg-slate-750 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 space-y-4 animate-fadeIn">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-day text-primary-500"></i>
+            Chi tiết ngày <span id="calendar-drawer-date" class="text-primary-600 dark:text-primary-400">--/--/----</span>
+          </h3>
+          <button onclick="closeCalendarDrawer()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="calendar-drawer-list" class="space-y-2 max-h-[250px] overflow-y-auto">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BÁO CÁO -->
+    <section id="content-reports" class="tab-content hidden space-y-6">
+      <!-- Summary analytics -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Core Efficiency Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-400 uppercase tracking-wider mb-2">Chỉ Số Hiệu Quả Làm Việc (CPI)</h3>
+            <div class="flex items-baseline space-x-2">
+              <span id="report-efficiency-index" class="text-5xl font-black tracking-tight text-primary-600 dark:text-primary-400">0%</span>
+              <span class="text-sm font-semibold text-emerald-500" id="report-efficiency-rating">Cần Cố Gắng</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Dựa trên tỷ lệ hoàn thành công việc đúng hạn trên tổng số việc đã giải quyết.</p>
+          </div>
+          <!-- Visual progress bar large -->
+          <div class="mt-6">
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Tiến độ hoàn thành dự án</span>
+              <span id="report-efficiency-pct">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-700 h-3.5 rounded-full overflow-hidden">
+              <div id="report-efficiency-progress" class="bg-gradient-to-r from-emerald-500 to-primary-600 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Productivity Quote/Stats -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold mb-3"><i class="fa-solid fa-trophy text-amber-500 mr-2"></i>Thành tích nổi bật</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between border-b border-slate-50 dark:border-slate-700/50 pb-2">
+                <span class="text-slate-400">Đã hoàn tất đúng hạn:</span>
+                <span id="rep-ontime" class="font-bold text-emerald-500">0 việc</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-50 dark:border-slate-700/50 pb-2">
+                <span class="text-slate-400">Đang thực hiện tích cực:</span>
+                <span id="rep-doing" class="font-bold text-primary-500">0 việc</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-50 dark:border-slate-700/50 pb-2">
+                <span class="text-slate-400">Công việc tạm hoãn:</span>
+                <span id="rep-paused" class="font-bold text-amber-500">0 việc</span>
+              </div>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-700 mt-4 text-xs italic text-slate-400 text-center">
+            "Không có gì là không thể với một người luôn biết lập kế hoạch và kiên trì rèn luyện."
+          </div>
+        </div>
+      </div>
+
+      <!-- Aggregated Scopes Performance Details -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60">
+        <h3 class="text-base font-bold mb-4"><i class="fa-solid fa-network-wired text-primary-500 mr-2"></i>Tiến độ & Hiệu suất tổng hợp theo Quy mô công việc</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl space-y-2">
+            <span class="text-xs font-bold text-slate-400 uppercase">Cá Nhân</span>
+            <div class="flex justify-between text-xs font-semibold">
+              <span id="rep-scope-personal-count">0 việc</span>
+              <span id="rep-scope-personal-pct">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+              <div id="rep-scope-personal-bar" class="bg-blue-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl space-y-2">
+            <span class="text-xs font-bold text-slate-400 uppercase">Nhóm / Dự Án</span>
+            <div class="flex justify-between text-xs font-semibold">
+              <span id="rep-scope-group-count">0 việc</span>
+              <span id="rep-scope-group-pct">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+              <div id="rep-scope-group-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl space-y-2">
+            <span class="text-xs font-bold text-slate-400 uppercase">Tổ Chức</span>
+            <div class="flex justify-between text-xs font-semibold">
+              <span id="rep-scope-org-count">0 việc</span>
+              <span id="rep-scope-org-pct">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+              <div id="rep-scope-org-bar" class="bg-indigo-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail status & priority charts simulated by SVG styling -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- SVG Task Progress by Priority (Graph chart) -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60">
+          <h3 class="text-base font-bold mb-4">Trạng thái công việc theo Mức độ ưu tiên</h3>
+          <div class="space-y-4">
+            <!-- Cao -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Ưu tiên: Cao</span>
+                <span id="rep-pri-high-txt">0/0 hoàn thành</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-700 h-3 rounded-full overflow-hidden flex">
+                <div id="rep-pri-high-done" class="bg-rose-500 h-full rounded-l-full transition-all duration-500" style="width: 0%"></div>
+                <div id="rep-pri-high-doing" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Trung bình -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Ưu tiên: Trung bình</span>
+                <span id="rep-pri-med-txt">0/0 hoàn thành</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-700 h-3 rounded-full overflow-hidden flex">
+                <div id="rep-pri-med-done" class="bg-primary-500 h-full rounded-l-full transition-all duration-500" style="width: 0%"></div>
+                <div id="rep-pri-med-doing" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Thấp -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Ưu tiên: Thấp</span>
+                <span id="rep-pri-low-txt">0/0 hoàn thành</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-700 h-3 rounded-full overflow-hidden flex">
+                <div id="rep-pri-low-done" class="bg-slate-400 h-full rounded-l-full transition-all duration-500" style="width: 0%"></div>
+                <div id="rep-pri-low-doing" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-4 mt-4 justify-center text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span>Hoàn thành (Cao)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-primary-500"></span>Hoàn thành (TB)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span>Đang làm</span>
+          </div>
+        </div>
+
+        <!-- Task Completion Rate by Group/Category -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60">
+          <h3 class="text-base font-bold mb-4">Năng suất hoàn thành theo Nhóm công việc</h3>
+          <div id="rep-categories-bar-list" class="space-y-4 max-h-[220px] overflow-y-auto pr-1">
+            <!-- Dynamic Category performance lines generated in JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT TASK MODAL DIALOG (Overlay) -->
+  <div id="task-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden animate-fadeIn">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center flex-shrink-0">
+        <h2 id="modal-title" class="text-lg font-bold">Thêm Công Việc Mới</h2>
+        <button onclick="closeTaskModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Body / Form Scroll Container -->
+      <form id="task-form" onsubmit="saveTask(event)" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <input type="hidden" id="task-id">
+        
+        <!-- Tên công việc -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Tên công việc <span class="text-rose-500">*</span></label>
+          <input type="text" id="task-name" required placeholder="Ví dụ: Thiết kế giao diện Dashboard" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+        </div>
+
+        <!-- Mô tả -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Mô tả chi tiết</label>
+          <textarea id="task-description" rows="2" placeholder="Nhập tóm tắt các yêu cầu..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
+        </div>
+
+        <!-- Quy mô / Phân loại công việc -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Quy mô công việc</label>
+            <select id="task-scope" onchange="toggleScopeInputs()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="Cá nhân" selected>👤 Cá nhân</option>
+              <option value="Nhóm">👥 Công việc Nhóm</option>
+              <option value="Tổ chức">🏛️ Công việc Tổ chức</option>
+            </select>
+          </div>
+          <div id="col-dept-input" class="hidden">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Phòng ban phụ trách <span class="text-rose-500">*</span></label>
+            <input type="text" id="task-department" placeholder="Ví dụ: R&D, Marketing..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+          </div>
+        </div>
+
+        <!-- Conditional assignment input for Group/Org tasks -->
+        <div id="row-assignees-input" class="hidden">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Thành viên tham gia / Liên quan</label>
+          <input type="text" id="task-assignees" placeholder="Nhập tên các thành viên (cách nhau bởi dấu phẩy)..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+        </div>
+
+        <!-- Dates row -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Ngày bắt đầu <span class="text-rose-500">*</span></label>
+            <input type="date" id="task-startDate" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Hạn hoàn thành <span class="text-rose-500">*</span></label>
+            <input type="date" id="task-dueDate" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+          </div>
+        </div>
+
+        <!-- Priority & Status Row -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Mức độ ưu tiên</label>
+            <select id="task-priority" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="Cao">🔥 Cao</option>
+              <option value="Trung bình" selected>⚡ Trung bình</option>
+              <option value="Thấp">🌱 Thấp</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Trạng thái hiện tại</label>
+            <select id="task-status" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="Chưa bắt đầu">Chưa bắt đầu</option>
+              <option value="Đang làm" selected>Đang làm</option>
+              <option value="Hoàn thành">Hoàn thành</option>
+              <option value="Tạm hoãn">Tạm hoãn</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Tag -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Nhóm / Danh mục <span class="text-rose-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="task-category" required placeholder="Thiết kế, Lập trình, Học tập..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+            <!-- Fast selection helper for quick input -->
+            <select onchange="document.getElementById('task-category').value = this.value" class="px-2 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs max-w-[130px] focus:outline-none">
+              <option value="">Chọn nhanh</option>
+              <option value="Công việc">Công việc</option>
+              <option value="Học tập">Học tập</option>
+              <option value="Cá nhân">Cá nhân</option>
+              <option value="Sức khỏe">Sức khỏe</option>
+              <option value="Tài chính">Tài chính</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Ghi chú thêm</label>
+          <input type="text" id="task-notes" placeholder="Tài liệu đi kèm, thông tin liên hệ..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+        </div>
+      </form>
+
+      <!-- Footer Action -->
+      <div class="px-6 py-4 bg-slate-50 dark:bg-slate-700/40 border-t border-slate-100 dark:border-slate-700 flex justify-end space-x-3 flex-shrink-0">
+        <button type="button" onclick="closeTaskModal()" class="px-4 py-2 text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl text-sm font-semibold transition-all">Hủy bỏ</button>
+        <button type="submit" form="task-form" class="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-sm font-semibold shadow-md shadow-primary-500/10 transition-all">Lưu thông tin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM ALERT/NOTIFICATION TOAST (No Alert Browser Rule) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-3 rounded-2xl flex items-center space-x-3 shadow-2xl max-w-md">
+    <span id="toast-icon" class="text-emerald-400 dark:text-emerald-600"><i class="fa-solid fa-circle-check text-lg"></i></span>
+    <span id="toast-message" class="text-sm font-semibold">Cập nhật thành công!</span>
+  </div>
+
+  <!-- CONFIRMATION DIALOG MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden animate-fadeIn">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 w-full max-w-sm p-6 space-y-4">
+      <div class="text-rose-500 text-3xl text-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="confirm-title" class="text-base font-bold text-center">Xác nhận thao tác</h3>
+      <p id="confirm-desc" class="text-sm text-slate-500 dark:text-slate-400 text-center">Bạn có chắc chắn muốn thực hiện hành động này không? Hành động này không thể hoàn tác.</p>
+      <div class="flex gap-3 pt-2">
+        <button id="confirm-cancel" class="flex-1 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-xl text-sm font-semibold">Hủy</button>
+        <button id="confirm-action" class="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold shadow-md">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE FOOTER BOTTOM MENU BAR (Only visible on small devices) -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 py-2.5 px-6 flex items-center justify-between z-40 transition-colors">
+    <button onclick="switchTab('dashboard')" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" data-tab="dashboard">
+      <i class="fa-solid fa-cube text-lg"></i>
+      <span class="text-[10px] font-bold">Tổng quan</span>
+    </button>
+    <button onclick="switchTab('tasks')" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" data-tab="tasks">
+      <i class="fa-solid fa-list-check text-lg"></i>
+      <span class="text-[10px] font-bold">Việc</span>
+    </button>
+    <button onclick="openTaskModal()" class="w-11 h-11 bg-primary-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-primary-500/30 transform -translate-y-4 border-4 border-white dark:border-slate-900 transition-all active:scale-95">
+      <i class="fa-solid fa-plus text-lg"></i>
+    </button>
+    <button onclick="switchTab('week')" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" data-tab="week">
+      <i class="fa-solid fa-calendar-week text-lg"></i>
+      <span class="text-[10px] font-bold">Tuần</span>
+    </button>
+    <button onclick="switchTab('month')" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500" data-tab="month">
+      <i class="fa-solid fa-calendar-days text-lg"></i>
+      <span class="text-[10px] font-bold">Tháng</span>
+    </button>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --- APP DATA STATE ---
+    let tasks = [];
+    let currentTab = 'dashboard';
+    
+    // Day tracker variables
+    let selectedWeekOffset = 0; // 0 = current week, -1 = last week, 1 = next week, etc.
+    let selectedMonthDate = new Date(); // anchor date for current month display
+
+    // Mẫu Dữ Liệu Ban Đầu Cải Tiến (Hỗ trợ Cá nhân, Nhóm, Tổ chức - Tháng 6/2026)
+    const MOCK_TASKS = [
+      {
+        id: "mock-1",
+        name: "Thiết kế logo & Brand guidelines PlanFlow",
+        description: "Phác thảo layout logo mới, phối màu gradient hiện đại và xuất file vector.",
+        startDate: "2026-06-08",
+        dueDate: "2026-06-15",
+        priority: "Cao",
+        status: "Hoàn thành",
+        category: "Thiết kế",
+        notes: "Đã gửi sếp duyệt phiên bản 2, duyệt thành công",
+        scope: "Cá nhân",
+        assignees: "",
+        department: ""
+      },
+      {
+        id: "mock-2",
+        name: "Phát triển tính năng Dashboard thống kê",
+        description: "Tích hợp biểu đồ tròn hiệu suất và thanh tiến trình công việc trực quan.",
+        startDate: "2026-06-12",
+        dueDate: "2026-06-16",
+        priority: "Cao",
+        status: "Đang làm",
+        category: "Lập trình",
+        notes: "Cần tối ưu dung lượng thư viện SVG",
+        scope: "Nhóm",
+        assignees: "Minh, Tuấn, Lan",
+        department: "R&D"
+      },
+      {
+        id: "mock-3",
+        name: "Họp đánh giá tiến độ Sprint 1",
+        description: "Mọi người chuẩn bị slide cá nhân và báo cáo khó khăn trong quá trình code.",
+        startDate: "2026-06-15",
+        dueDate: "2026-06-15",
+        priority: "Trung bình",
+        status: "Đang làm",
+        category: "Hội họp",
+        notes: "Họp trực tuyến lúc 14h chiều nay",
+        scope: "Nhóm",
+        assignees: "Cả nhóm R&D",
+        department: "R&D"
+      },
+      {
+        id: "mock-4",
+        name: "Luyện tập lập trình Angular nâng cao",
+        description: "Xem 3 bài giảng tiếp theo về NGRX state management và thực hành ví dụ.",
+        startDate: "2026-06-15",
+        dueDate: "2026-06-20",
+        priority: "Thấp",
+        status: "Chưa bắt đầu",
+        category: "Học tập",
+        notes: "Mục tiêu 1 tiếng mỗi ngày",
+        scope: "Cá nhân",
+        assignees: "",
+        department: ""
+      },
+      {
+        id: "mock-5",
+        name: "Soạn thảo kịch bản Marketing Video quảng bá",
+        description: "Xây dựng storyboarding giới thiệu tính năng lập kế hoạch theo ngày và tuần của app.",
+        startDate: "2026-06-10",
+        dueDate: "2026-06-14",
+        priority: "Cao",
+        status: "Tạm hoãn",
+        category: "Marketing",
+        notes: "Đợi bộ phận sản xuất cung cấp thêm tư liệu hình ảnh",
+        scope: "Tổ chức",
+        assignees: "Lan, Hoàng, Thảo",
+        department: "Truyền thông"
+      },
+      {
+        id: "mock-6",
+        name: "Mua sắm trang thiết bị phòng làm việc mới",
+        description: "Đặt mua ghế Ergonomic mới và sắm thêm đèn bàn chống mỏi mắt.",
+        startDate: "2026-06-16",
+        dueDate: "2026-06-18",
+        priority: "Thấp",
+        status: "Chưa bắt đầu",
+        category: "Cá nhân",
+        notes: "Tham khảo mã giảm giá trên sàn thương mại điện tử",
+        scope: "Cá nhân",
+        assignees: "",
+        department: ""
+      },
+      {
+        id: "mock-7",
+        name: "Chiến dịch Chuyển đổi số nội bộ",
+        description: "Triển khai đào tạo sử dụng hệ thống quản lý công việc PlanFlow cho toàn thể tổng công ty.",
+        startDate: "2026-06-14",
+        dueDate: "2026-06-25",
+        priority: "Trung bình",
+        status: "Đang làm",
+        category: "Quy trình",
+        notes: "Cần phối hợp với phòng nhân sự lên lịch các buổi workshop",
+        scope: "Tổ chức",
+        assignees: "Ban Giám Đốc, Minh, Hằng",
+        department: "Hành chính Nhân sự"
+      }
+    ];
+
+    // --- LIFE CYCLE INIT ---
+    window.onload = function() {
+      // 1. Theme Configuration
+      initTheme();
+
+      // 2. Load Tasks Data
+      const stored = localStorage.getItem('planflow_tasks_v1');
+      if (stored) {
+        try {
+          // Gán thuộc tính mặc định nếu dữ liệu cũ chưa có trường scope
+          const parsed = JSON.parse(stored);
+          tasks = parsed.map(t => ({
+            ...t,
+            scope: t.scope || "Cá nhân",
+            assignees: t.assignees || "",
+            department: t.department || ""
+          }));
+        } catch (e) {
+          tasks = [...MOCK_TASKS];
+        }
+      } else {
+        tasks = [...MOCK_TASKS];
+        saveToLocalStorage();
+      }
+
+      // 3. Render Today's date on Screen Header
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('current-date-str').innerText = new Date('2026-06-15').toLocaleDateString('vi-VN', options);
+
+      // 4. Default Tab
+      switchTab('dashboard');
+    }
+
+    // --- STATE PERSISTENCE ---
+    function saveToLocalStorage() {
+      localStorage.setItem('planflow_tasks_v1', JSON.stringify(tasks));
+    }
+
+    // --- DARK MODE LOGIC ---
+    function initTheme() {
+      const storedTheme = localStorage.getItem('theme_preference');
+      const isDark = storedTheme === 'dark' || (!storedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').className = "fa-solid fa-sun text-lg text-amber-400";
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').className = "fa-solid fa-moon text-lg";
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.contains('dark');
+      if (isDark) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme_preference', 'light');
+        document.getElementById('theme-icon').className = "fa-solid fa-moon text-lg";
+        showToast("Đã chuyển sang giao diện Sáng ☀️");
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme_preference', 'dark');
+        document.getElementById('theme-icon').className = "fa-solid fa-sun text-lg text-amber-400";
+        showToast("Đã chuyển sang giao diện Tối 🌙");
+      }
+    }
+
+    // --- RESET TO MOCK DATA ---
+    function confirmResetData() {
+      openConfirmModal(
+        "Đặt lại dữ liệu mẫu",
+        "Tất cả công việc tự tạo của bạn sẽ bị xóa và khôi phục về danh sách mẫu ban đầu. Bạn có muốn tiếp tục?",
+        function() {
+          tasks = JSON.parse(JSON.stringify(MOCK_TASKS)); // deep clone
+          saveToLocalStorage();
+          showToast("Đã khôi phục dữ liệu mẫu thành công! 🔄");
+          // Refresh current tab
+          switchTab(currentTab);
+        }
+      );
+    }
+
+    // --- TAB SWITCHER MANAGEMENT ---
+    function switchTab(tabName) {
+      currentTab = tabName;
+      
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      // Show active tab
+      document.getElementById(`content-${tabName}`).classList.remove('hidden');
+
+      // Update Desktop tabs active styling
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-primary-600', 'text-white', 'shadow-md', 'shadow-primary-500/10', 'bg-slate-100', 'text-slate-700', 'dark:bg-slate-700', 'dark:text-slate-200');
+        btn.classList.add('text-slate-500', 'hover:text-slate-700', 'dark:text-slate-400', 'dark:hover:text-slate-200');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.remove('text-slate-500', 'hover:text-slate-700', 'dark:text-slate-400', 'dark:hover:text-slate-200');
+      activeBtn.classList.add('bg-primary-600', 'text-white', 'shadow-md', 'shadow-primary-500/10');
+
+      // Update Mobile bar active styling
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        btn.classList.remove('text-primary-600', 'dark:text-primary-400');
+        btn.classList.add('text-slate-400', 'dark:text-slate-500');
+      });
+      const activeMobileBtn = document.querySelector(`.mobile-nav-btn[data-tab="${tabName}"]`);
+      if (activeMobileBtn) {
+        activeMobileBtn.classList.remove('text-slate-400', 'dark:text-slate-500');
+        activeMobileBtn.classList.add('text-primary-600', 'dark:text-primary-400');
+      }
+
+      // Trigger load data specific tabs
+      if (tabName === 'dashboard') {
+        renderDashboard();
+      } else if (tabName === 'tasks') {
+        populateCategoryFilterDropdown();
+        applyFilters();
+      } else if (tabName === 'week') {
+        renderWeekView();
+      } else if (tabName === 'month') {
+        renderMonthView();
+      } else if (tabName === 'reports') {
+        renderReports();
+      }
+
+      // Auto scroll to top when navigation happens
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- NOTIFICATION TOAST BAR ---
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastMsg.innerText = message;
+      if (isSuccess) {
+        toastIcon.innerHTML = `<i class="fa-solid fa-circle-check text-lg text-emerald-400"></i>`;
+      } else {
+        toastIcon.innerHTML = `<i class="fa-solid fa-circle-exclamation text-lg text-rose-400"></i>`;
+      }
+
+      // Show
+      toast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      // Auto Hide after 3.2s
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
+      }, 3200);
+    }
+
+    // --- CUSTOM MODAL CONFIRMATION DIALOG ---
+    let confirmCallback = null;
+    function openConfirmModal(title, description, onConfirm) {
+      document.getElementById('confirm-title').innerText = title;
+      document.getElementById('confirm-desc').innerText = description;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      confirmCallback = onConfirm;
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-cancel').onclick = closeConfirmModal;
+    document.getElementById('confirm-action').onclick = function() {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    }
+
+    // --- TAB-SPECIFIC 1: DASHBOARD ---
+    function renderDashboard() {
+      const total = tasks.length;
+      const doing = tasks.filter(t => t.status === 'Đang làm').length;
+      const completed = tasks.filter(t => t.status === 'Hoàn thành').length;
+      const paused = tasks.filter(t => t.status === 'Tạm hoãn').length;
+      const unstarted = tasks.filter(t => t.status === 'Chưa bắt đầu').length;
+      
+      // Calculate overdue (Status is not completed AND due date is strictly before June 15, 2026)
+      const anchorTodayStr = '2026-06-15';
+      const overdue = tasks.filter(t => t.status !== 'Hoàn thành' && t.dueDate < anchorTodayStr).length;
+
+      // Fill basic elements
+      document.getElementById('kpi-total').innerText = total;
+      document.getElementById('kpi-doing').innerText = doing;
+      document.getElementById('kpi-completed').innerText = completed;
+      document.getElementById('kpi-overdue').innerText = overdue;
+
+      const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+      document.getElementById('kpi-rate').innerText = `${completionRate}%`;
+      document.getElementById('kpi-rate-bar').style.width = `${completionRate}%`;
+
+      document.getElementById('dash-quick-pending').innerText = doing + unstarted;
+      document.getElementById('dash-quick-overdue').innerText = overdue;
+
+      // Calculate scope-specific aggregations
+      const scopes = ["Cá nhân", "Nhóm", "Tổ chức"];
+      const scopeMapping = {
+        "Cá nhân": { countEl: "scope-count-personal", pctEl: "scope-pct-personal", barEl: "scope-bar-personal" },
+        "Nhóm": { countEl: "scope-count-group", pctEl: "scope-pct-group", barEl: "scope-bar-group" },
+        "Tổ chức": { countEl: "scope-count-org", pctEl: "scope-pct-org", barEl: "scope-bar-org" }
+      };
+
+      scopes.forEach(sc => {
+        const list = tasks.filter(t => t.scope === sc);
+        const count = list.length;
+        const done = list.filter(t => t.status === "Hoàn thành").length;
+        const pct = count > 0 ? Math.round((done / count) * 100) : 0;
+        
+        const map = scopeMapping[sc];
+        if (map) {
+          document.getElementById(map.countEl).innerText = `${count} việc`;
+          document.getElementById(map.pctEl).innerText = `${pct}% hoàn thành`;
+          document.getElementById(map.barEl).style.width = `${pct}%`;
+        }
+      });
+
+      // 1. Urgent and High priority task list (limit 4)
+      const urgentListEl = document.getElementById('dash-urgent-list');
+      urgentListEl.innerHTML = '';
+      
+      const urgentTasks = tasks
+        .filter(t => t.priority === 'Cao' && t.status !== 'Hoàn thành')
+        .sort((a,b) => a.dueDate.localeCompare(b.dueDate))
+        .slice(0, 4);
+
+      if (urgentTasks.length === 0) {
+        urgentListEl.innerHTML = `
+          <div class="flex flex-col items-center justify-center h-full py-8 text-slate-400">
+            <i class="fa-solid fa-glass-water-droplet text-3xl mb-2 text-emerald-500"></i>
+            <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Tuyệt vời! Không có việc gấp nào chưa làm</p>
+          </div>
+        `;
+      } else {
+        urgentTasks.forEach(task => {
+          const isOver = task.dueDate < anchorTodayStr;
+          const card = document.createElement('div');
+          card.className = "flex justify-between items-center p-3.5 bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-l-4 border-rose-500 rounded-xl transition-all";
+          
+          let scopeBadge = "";
+          if (task.scope === "Nhóm") {
+            scopeBadge = `<span class="px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 text-[9px] rounded font-bold">👥 Nhóm</span>`;
+          } else if (task.scope === "Tổ chức") {
+            scopeBadge = `<span class="px-1.5 py-0.5 bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-400 text-[9px] rounded font-bold">🏛️ Tổ chức</span>`;
+          }
+
+          card.innerHTML = `
+            <div class="flex-1 min-w-0 pr-3">
+              <div class="flex items-center space-x-1.5">
+                <h4 class="font-semibold text-sm truncate text-slate-800 dark:text-slate-100 flex-1">${escapeHTML(task.name)}</h4>
+                ${scopeBadge}
+              </div>
+              <div class="flex items-center space-x-2.5 mt-1 text-xs text-slate-400">
+                <span class="px-2 py-0.5 bg-slate-200 dark:bg-slate-600 rounded text-[10px] font-semibold text-slate-600 dark:text-slate-300">${escapeHTML(task.category)}</span>
+                <span class="${isOver ? 'text-rose-500 font-bold' : ''}">
+                  <i class="fa-regular fa-clock text-[10px] mr-1"></i>Hạn: ${formatViDate(task.dueDate)}
+                </span>
+              </div>
+            </div>
+            <button onclick="changeTaskStatusDirectly('${task.id}', 'Hoàn thành')" class="flex-shrink-0 w-8 h-8 rounded-full border-2 border-emerald-500/30 hover:border-emerald-500 hover:bg-emerald-500/10 flex items-center justify-center text-emerald-500 transition-all" title="Đánh dấu hoàn thành">
+              <i class="fa-solid fa-check"></i>
+            </button>
+          `;
+          urgentListEl.appendChild(card);
+        });
+      }
+
+      // 2. Category list metrics
+      const categoriesListEl = document.getElementById('dash-categories-list');
+      categoriesListEl.innerHTML = '';
+      
+      const catsMap = {};
+      tasks.forEach(t => {
+        if (!catsMap[t.category]) {
+          catsMap[t.category] = { total: 0, done: 0 };
+        }
+        catsMap[t.category].total++;
+        if (t.status === 'Hoàn thành') {
+          catsMap[t.category].done++;
+        }
+      });
+
+      const catsArray = Object.keys(catsMap).map(k => ({
+        name: k,
+        total: catsMap[k].total,
+        done: catsMap[k].done,
+        rate: Math.round((catsMap[k].done / catsMap[k].total) * 100)
+      })).sort((a,b) => b.total - a.total);
+
+      if (catsArray.length === 0) {
+        categoriesListEl.innerHTML = `
+          <div class="text-center text-slate-400 text-xs py-8">Chưa có nhóm công việc nào được thiết lập.</div>
+        `;
+      } else {
+        catsArray.forEach(cat => {
+          const item = document.createElement('div');
+          item.className = "space-y-1.5";
+          item.innerHTML = `
+            <div class="flex justify-between items-center text-xs font-semibold">
+              <span class="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-tag text-[10px] text-primary-500"></i>
+                ${escapeHTML(cat.name)}
+              </span>
+              <span class="text-slate-400">${cat.done}/${cat.total} việc (${cat.rate}%)</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+              <div class="bg-primary-500 h-full rounded-full" style="width: ${cat.rate}%"></div>
+            </div>
+          `;
+          categoriesListEl.appendChild(item);
+        });
+      }
+    }
+
+    function changeTaskStatusDirectly(id, newStatus) {
+      const idx = tasks.findIndex(t => t.id === id);
+      if (idx !== -1) {
+        tasks[idx].status = newStatus;
+        saveToLocalStorage();
+        showToast("Đã cập nhật trạng thái nhiệm vụ! 🎉");
+        renderDashboard();
+      }
+    }
+
+    // --- TAB-SPECIFIC 2: CÔNG VIỆC (TASKS GRID) ---
+    function populateCategoryFilterDropdown() {
+      const select = document.getElementById('filter-category');
+      const currentSelection = select.value;
+      
+      // Get unique categories
+      const categories = [...new Set(tasks.map(t => t.category))].sort();
+      
+      // Keep "-- Tất cả nhóm --" and build new list
+      select.innerHTML = '<option value="ALL">-- Tất cả nhóm --</option>';
+      categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.innerText = cat;
+        select.appendChild(option);
+      });
+
+      // Restore previously selected value if exists
+      if (categories.includes(currentSelection)) {
+        select.value = currentSelection;
+      }
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('filter-search').value.toLowerCase().trim();
+      const status = document.getElementById('filter-status').value;
+      const priority = document.getElementById('filter-priority').value;
+      const scope = document.getElementById('filter-scope').value;
+      const category = document.getElementById('filter-category').value;
+      const sortBy = document.getElementById('sort-by').value;
+
+      // Filter
+      let filtered = tasks.filter(task => {
+        const matchQuery = !query || 
+                           task.name.toLowerCase().includes(query) || 
+                           task.description.toLowerCase().includes(query) || 
+                           (task.notes && task.notes.toLowerCase().includes(query)) ||
+                           (task.assignees && task.assignees.toLowerCase().includes(query)) ||
+                           (task.department && task.department.toLowerCase().includes(query));
+        
+        const matchStatus = status === 'ALL' || task.status === status;
+        const matchPriority = priority === 'ALL' || task.priority === priority;
+        const matchScope = scope === 'ALL' || task.scope === scope;
+        const matchCategory = category === 'ALL' || task.category === category;
+
+        return matchQuery && matchStatus && matchPriority && matchScope && matchCategory;
+      });
+
+      // Sort
+      if (sortBy === 'dueDateAsc') {
+        filtered.sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+      } else if (sortBy === 'dueDateDesc') {
+        filtered.sort((a,b) => b.dueDate.localeCompare(a.dueDate));
+      } else if (sortBy === 'priorityDesc') {
+        const pValues = { 'Cao': 3, 'Trung bình': 2, 'Thấp': 1 };
+        filtered.sort((a,b) => pValues[b.priority] - pValues[a.priority]);
+      } else if (sortBy === 'createdDesc') {
+        filtered.sort((a,b) => b.id.localeCompare(a.id));
+      }
+
+      // Update total badge count
+      document.getElementById('tasks-count-badge').innerText = filtered.length;
+
+      // Render
+      renderTasksGrid(filtered);
+    }
+
+    function renderTasksGrid(filteredTasks) {
+      const grid = document.getElementById('tasks-list');
+      const emptyState = document.getElementById('tasks-empty-state');
+      grid.innerHTML = '';
+
+      if (filteredTasks.length === 0) {
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      const anchorTodayStr = '2026-06-15';
+
+      filteredTasks.forEach(task => {
+        // Styles based on Status
+        let statusBadgeClass = "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300";
+        if (task.status === "Đang làm") statusBadgeClass = "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200/30";
+        if (task.status === "Hoàn thành") statusBadgeClass = "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/30";
+        if (task.status === "Tạm hoãn") statusBadgeClass = "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400 border border-sky-200/30";
+
+        // Styles based on Priority
+        let prioClass = "text-emerald-500 bg-emerald-50 dark:bg-emerald-950/30";
+        if (task.priority === "Cao") prioClass = "text-rose-500 bg-rose-50 dark:bg-rose-950/30";
+        if (task.priority === "Trung bình") prioClass = "text-amber-500 bg-amber-50 dark:bg-amber-950/30";
+
+        // Styles for scope badge
+        let scopeBadge = "";
+        if (task.scope === "Nhóm") {
+          scopeBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-users"></i> Nhóm</span>`;
+        } else if (task.scope === "Tổ chức") {
+          scopeBadge = `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-sitemap"></i> Tổ chức</span>`;
+        } else {
+          scopeBadge = `<span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-user"></i> Cá nhân</span>`;
+        }
+
+        // Is Overdue check
+        const isOverdue = task.status !== "Hoàn thành" && task.dueDate < anchorTodayStr;
+
+        const card = document.createElement('div');
+        card.className = "bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-100 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 group relative";
+        
+        // Metadata Assignment display
+        let assignmentInfo = "";
+        if (task.scope === "Nhóm" && task.assignees) {
+          assignmentInfo = `
+            <div class="mt-2 text-[11px] bg-emerald-50/50 dark:bg-emerald-950/20 p-2 rounded-xl text-emerald-800 dark:text-emerald-400">
+              <span class="font-semibold block text-[10px] uppercase text-emerald-500 mb-0.5">Thành viên tham gia:</span>
+              <p class="truncate"><i class="fa-solid fa-user-group text-[9px] mr-1"></i>${escapeHTML(task.assignees)}</p>
+            </div>`;
+        } else if (task.scope === "Tổ chức") {
+          assignmentInfo = `
+            <div class="mt-2 text-[11px] bg-indigo-50/50 dark:bg-indigo-950/20 p-2 rounded-xl text-indigo-800 dark:text-indigo-400">
+              <div class="flex justify-between items-center mb-0.5">
+                <span class="font-semibold text-[10px] uppercase text-indigo-500">Tổ chức phụ trách:</span>
+                <span class="font-bold text-[9px] px-1.5 py-0.2 bg-indigo-200 dark:bg-indigo-900 rounded">${escapeHTML(task.department || 'Ban điều hành')}</span>
+              </div>
+              <p class="truncate"><i class="fa-solid fa-people-roof text-[9px] mr-1"></i>${escapeHTML(task.assignees || 'Chưa phân công cụ thể')}</p>
+            </div>`;
+        }
+
+        card.innerHTML = `
+          <!-- Category & Action Control Row -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold">${escapeHTML(task.category)}</span>
+              ${scopeBadge}
+            </div>
+            <div class="flex items-center space-x-1">
+              <button onclick="editTask('${task.id}')" class="p-1.5 text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors" title="Sửa công việc">
+                <i class="fa-solid fa-pen-to-square text-sm"></i>
+              </button>
+              <button onclick="deleteTask('${task.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors" title="Xóa công việc">
+                <i class="fa-regular fa-trash-can text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Info -->
+          <div class="space-y-1.5 flex-1">
+            <h3 class="font-bold text-base leading-tight group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors line-clamp-2">${escapeHTML(task.name)}</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500 line-clamp-3">${escapeHTML(task.description || 'Không có mô tả')}</p>
+            ${assignmentInfo}
+          </div>
+
+          <!-- Status & Priority badges -->
+          <div class="flex flex-wrap gap-2 pt-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadgeClass}">${task.status}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1 ${prioClass}">
+              <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+              ${task.priority}
+            </span>
+          </div>
+
+          <!-- Divider -->
+          <div class="border-t border-slate-50 dark:border-slate-700/50 pt-3 flex flex-col space-y-1.5 text-xs text-slate-400">
+            <div class="flex justify-between">
+              <span>Bắt đầu:</span>
+              <span class="font-medium text-slate-600 dark:text-slate-300">${formatViDate(task.startDate)}</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span>Hạn chót:</span>
+              <span class="font-bold ${isOverdue ? 'text-rose-500' : 'text-slate-600 dark:text-slate-300'} flex items-center gap-1">
+                ${isOverdue ? '<i class="fa-solid fa-triangle-exclamation text-rose-500 text-[10px]"></i> Trễ hạn: ' : ''}
+                ${formatViDate(task.dueDate)}
+              </span>
+            </div>
+            ${task.notes ? `
+              <div class="mt-2 text-[11px] bg-slate-50 dark:bg-slate-750 p-2 rounded-lg italic text-slate-400 dark:text-slate-500 flex items-start gap-1">
+                <i class="fa-solid fa-paperclip mt-0.5 flex-shrink-0 text-[10px]"></i>
+                <span class="line-clamp-2">${escapeHTML(task.notes)}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function clearFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-status').value = 'ALL';
+      document.getElementById('filter-priority').value = 'ALL';
+      document.getElementById('filter-scope').value = 'ALL';
+      document.getElementById('filter-category').value = 'ALL';
+      document.getElementById('sort-by').value = 'dueDateAsc';
+      applyFilters();
+      showToast("Đã đặt lại tất cả bộ lọc");
+    }
+
+    // --- TAB-SPECIFIC 3: TUẦN (WEEK VIEW) ---
+    function changeWeek(direction) {
+      selectedWeekOffset += direction;
+      renderWeekView();
+    }
+
+    function goToCurrentWeek() {
+      selectedWeekOffset = 0;
+      renderWeekView();
+    }
+
+    function renderWeekView() {
+      // Find the Monday of current week anchor (around June 15, 2026)
+      const baseMonday = getMondayOfCurrentWeek(new Date('2026-06-15'));
+      
+      // Shift base Monday by offset weeks (7 days * offset)
+      const currentMonday = new Date(baseMonday);
+      currentMonday.setDate(baseMonday.getDate() + (selectedWeekOffset * 7));
+
+      // Calculate the rest of week dates
+      const weekDates = [];
+      for (let i = 0; i < 7; i++) {
+        const day = new Date(currentMonday);
+        day.setDate(currentMonday.getDate() + i);
+        weekDates.push(day);
+      }
+
+      // Update titles
+      const startStr = formatDateISO(weekDates[0]);
+      const endStr = formatDateISO(weekDates[6]);
+      document.getElementById('week-title').innerText = selectedWeekOffset === 0 ? "Tuần này" : `Tuần lệch ${selectedWeekOffset > 0 ? '+' : ''}${selectedWeekOffset}`;
+      document.getElementById('week-subtitle').innerText = `Từ ${formatViDate(startStr)} đến ${formatViDate(endStr)}`;
+
+      // Distribute tasks in 7 columns
+      const anchorTodayStr = '2026-06-15';
+
+      for (let i = 1; i <= 7; i++) {
+        const currentDate = weekDates[i - 1];
+        const dateISOStr = formatDateISO(currentDate);
+        
+        // Render date top indicator
+        const dateEl = document.getElementById(`week-date-${i}`);
+        dateEl.innerText = currentDate.getDate();
+
+        // Check if date is today (June 15, 2026)
+        const parentCol = document.getElementById(`week-column-${i}`);
+        if (dateISOStr === anchorTodayStr) {
+          parentCol.classList.remove('bg-white', 'dark:bg-slate-800', 'border-slate-100', 'dark:border-slate-700/60');
+          parentCol.classList.add('bg-primary-50/40', 'dark:bg-primary-950/20', 'border-primary-200', 'dark:border-primary-800');
+        } else {
+          parentCol.classList.remove('bg-primary-50/40', 'dark:bg-primary-950/20', 'border-primary-200', 'dark:border-primary-800');
+          parentCol.classList.add('bg-white', 'dark:bg-slate-800', 'border-slate-100', 'dark:border-slate-700/60');
+        }
+
+        // Get tasks happening on this day
+        // Task is considered active on day if (startDate <= day <= dueDate)
+        const activeTasks = tasks.filter(t => t.startDate <= dateISOStr && dateISOStr <= t.dueDate);
+
+        const container = document.getElementById(`week-tasks-${i}`);
+        container.innerHTML = '';
+
+        if (activeTasks.length === 0) {
+          container.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-10 opacity-30">
+              <i class="fa-solid fa-feather text-xl mb-1 text-slate-400"></i>
+              <span class="text-[10px] uppercase font-bold text-slate-400">Trống</span>
+            </div>
+          `;
+        } else {
+          activeTasks.forEach(task => {
+            let badgeColor = "bg-emerald-500";
+            if (task.priority === "Cao") badgeColor = "bg-rose-500";
+            if (task.priority === "Trung bình") badgeColor = "bg-amber-400";
+
+            let opacityClass = task.status === "Hoàn thành" ? "opacity-60 line-through" : "";
+
+            let scopeIcon = `<i class="fa-solid fa-user text-[8px] text-slate-400"></i>`;
+            if (task.scope === "Nhóm") {
+              scopeIcon = `<i class="fa-solid fa-users text-[8px] text-emerald-500" title="Nhóm"></i>`;
+            } else if (task.scope === "Tổ chức") {
+              scopeIcon = `<i class="fa-solid fa-sitemap text-[8px] text-indigo-500" title="Tổ chức"></i>`;
+            }
+
+            const taskItem = document.createElement('div');
+            taskItem.className = `p-2.5 bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700 border-l-2 border-slate-300 dark:border-slate-600 rounded-lg text-left transition-all relative group cursor-pointer ${opacityClass}`;
+            taskItem.onclick = () => editTask(task.id);
+
+            taskItem.innerHTML = `
+              <div class="flex items-center space-x-1.5 mb-1 justify-between">
+                <div class="flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full ${badgeColor}" title="Mức ưu tiên: ${task.priority}"></span>
+                  ${scopeIcon}
+                </div>
+                <span class="text-[9px] uppercase font-bold text-slate-400 truncate max-w-[80px]">${escapeHTML(task.category)}</span>
+              </div>
+              <h4 class="font-semibold text-xs leading-tight text-slate-800 dark:text-slate-100 truncate" title="${escapeHTML(task.name)}">${escapeHTML(task.name)}</h4>
+              <div class="flex items-center justify-between mt-1.5 text-[9px] text-slate-400">
+                <span>${task.status}</span>
+                <span class="text-[8px] font-semibold">${formatViDateShort(task.dueDate)}</span>
+              </div>
+            `;
+            container.appendChild(taskItem);
+          });
+        }
+      }
+    }
+
+    // --- TAB-SPECIFIC 4: THÁNG (MONTH CALENDAR) ---
+    function changeMonth(direction) {
+      selectedMonthDate.setMonth(selectedMonthDate.getMonth() + direction);
+      renderMonthView();
+    }
+
+    function goToCurrentMonth() {
+      selectedMonthDate = new Date('2026-06-15');
+      renderMonthView();
+    }
+
+    function renderMonthView() {
+      const year = selectedMonthDate.getFullYear();
+      const month = selectedMonthDate.getMonth(); // 0 - 11
+
+      const monthNamesVi = [
+        "Tháng Một", "Tháng Hai", "Tháng Ba", "Tháng Tư", "Tháng Năm", "Tháng Sáu",
+        "Tháng Bảy", "Tháng Tám", "Tháng Chín", "Tháng Mười", "Tháng Mười Một", "Tháng Mười Hai"
+      ];
+
+      // Render Title
+      document.getElementById('calendar-month-year').innerText = `${monthNamesVi[month]} năm ${year}`;
+
+      // Calculate days in month & grid metrics
+      // Find first day of the month
+      const firstDayOfMonth = new Date(year, month, 1);
+      // Day of week (0 for Sun, 1 for Mon, ..., 6 for Sat)
+      let startDayOfWeek = firstDayOfMonth.getDay();
+      // Adjust standard JS Sunday=0 to Monday=1, Sunday=7 for European planning
+      if (startDayOfWeek === 0) startDayOfWeek = 7; 
+      
+      const lastDayOfMonth = new Date(year, month + 1, 0);
+      const totalDaysInMonth = lastDayOfMonth.getDate();
+
+      const lastDayOfPrevMonth = new Date(year, month, 0);
+      const totalDaysInPrevMonth = lastDayOfPrevMonth.getDate();
+
+      const grid = document.getElementById('calendar-days-grid');
+      grid.innerHTML = '';
+
+      const anchorTodayStr = '2026-06-15';
+      const anchorToday = new Date(anchorTodayStr);
+
+      // We need to render 42 cells (6 rows * 7 cols)
+      let dayCounter = 1;
+      let nextMonthDayCounter = 1;
+
+      for (let i = 1; i <= 42; i++) {
+        const cell = document.createElement('div');
+        cell.className = "min-h-[75px] sm:min-h-[90px] p-1.5 flex flex-col justify-between hover:bg-slate-50 dark:hover:bg-slate-700/20 cursor-pointer transition-all relative group";
+
+        let calculatedDateStr = "";
+        let displayedNum = 0;
+        let isCurrentMonth = true;
+
+        if (i < startDayOfWeek) {
+          // Days of previous month
+          displayedNum = totalDaysInPrevMonth - (startDayOfWeek - i) + 1;
+          const prevMonthDate = new Date(year, month - 1, displayedNum);
+          calculatedDateStr = formatDateISO(prevMonthDate);
+          cell.classList.add('opacity-35', 'bg-slate-50/50', 'dark:bg-slate-800/20');
+          isCurrentMonth = false;
+        } else if (dayCounter > totalDaysInMonth) {
+          // Days of next month
+          displayedNum = nextMonthDayCounter++;
+          const nextMonthDate = new Date(year, month + 1, displayedNum);
+          calculatedDateStr = formatDateISO(nextMonthDate);
+          cell.classList.add('opacity-35', 'bg-slate-50/50', 'dark:bg-slate-800/20');
+          isCurrentMonth = false;
+        } else {
+          // Current month days
+          displayedNum = dayCounter++;
+          const currDate = new Date(year, month, displayedNum);
+          calculatedDateStr = formatDateISO(currDate);
+          
+          // Highlights today (June 15, 2026)
+          if (calculatedDateStr === anchorTodayStr) {
+            cell.classList.add('bg-primary-50/60', 'dark:bg-primary-950/30', 'font-semibold');
+          }
+        }
+
+        // Add Day number
+        const numLabel = document.createElement('div');
+        numLabel.className = `text-xs font-bold self-start px-1.5 py-0.5 rounded ${calculatedDateStr === anchorTodayStr ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'}`;
+        numLabel.innerText = displayedNum;
+        cell.appendChild(numLabel);
+
+        // Filter tasks active on this specific date
+        const dayTasks = tasks.filter(t => t.startDate <= calculatedDateStr && calculatedDateStr <= t.dueDate);
+
+        // Tasks container
+        const tasksDotList = document.createElement('div');
+        tasksDotList.className = "flex flex-col gap-1 mt-1.5 w-full overflow-hidden";
+
+        if (dayTasks.length > 0) {
+          // Render max 2 tasks info for desktop, else dots on mobile
+          const maxVisible = 2;
+          dayTasks.slice(0, maxVisible).forEach(task => {
+            let dotColor = "bg-emerald-500";
+            if (task.priority === "Cao") dotColor = "bg-rose-500";
+            if (task.priority === "Trung bình") dotColor = "bg-amber-400";
+
+            const textBar = document.createElement('div');
+            textBar.className = `hidden sm:block text-[9px] px-1 py-0.5 rounded truncate ${task.status === 'Hoàn thành' ? 'bg-slate-100 text-slate-400 line-through' : 'bg-slate-100 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 border-l-2'} border-${task.priority === 'Cao' ? 'rose' : (task.priority === 'Trung bình' ? 'amber' : 'emerald')}-500`;
+            textBar.innerText = task.name;
+            tasksDotList.appendChild(textBar);
+          });
+
+          // Small Dot visual indicators (visible always, highly useful on Mobile)
+          const dotWrapper = document.createElement('div');
+          dotWrapper.className = "flex flex-wrap gap-1 mt-1 sm:hidden";
+          dayTasks.forEach(task => {
+            let color = "bg-emerald-400";
+            if (task.priority === "Cao") color = "bg-rose-500";
+            if (task.priority === "Trung bình") color = "bg-amber-400";
+            const d = document.createElement('span');
+            d.className = `w-1.5 h-1.5 rounded-full ${color}`;
+            dotWrapper.appendChild(d);
+          });
+          tasksDotList.appendChild(dotWrapper);
+
+          // Plus indicator if more tasks
+          if (dayTasks.length > maxVisible) {
+            const plus = document.createElement('span');
+            plus.className = "hidden sm:inline text-[8px] text-slate-400 font-bold ml-1";
+            plus.innerText = `+${dayTasks.length - maxVisible} việc nữa`;
+            tasksDotList.appendChild(plus);
+          }
+        }
+        cell.appendChild(tasksDotList);
+
+        // Bind interactive event - click open drawer list or add task
+        const passDate = calculatedDateStr;
+        cell.onclick = function() {
+          openCalendarDrawer(passDate, dayTasks);
+        };
+
+        grid.appendChild(cell);
+      }
+    }
+
+    // Interactive details drawer for calendar day
+    function openCalendarDrawer(dateStr, dayTasks) {
+      const drawer = document.getElementById('calendar-day-drawer');
+      const dateHeader = document.getElementById('calendar-drawer-date');
+      const listContainer = document.getElementById('calendar-drawer-list');
+
+      dateHeader.innerText = formatViDate(dateStr);
+      listContainer.innerHTML = '';
+
+      drawer.classList.remove('hidden');
+
+      if (dayTasks.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-4 text-xs text-slate-400 space-y-2">
+            <p>Không có công việc nào diễn ra trong ngày này.</p>
+            <button onclick="openTaskModalWithDate('${dateStr}')" class="px-3 py-1 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold text-[11px] transition-colors">
+              <i class="fa-solid fa-plus mr-1"></i>Thêm nhanh cho ngày này
+            </button>
+          </div>
+        `;
+      } else {
+        dayTasks.forEach(task => {
+          let pColor = "text-emerald-500";
+          if (task.priority === "Cao") pColor = "text-rose-500";
+          if (task.priority === "Trung bình") pColor = "text-amber-500";
+
+          let scopeBadgeText = "";
+          if (task.scope === "Nhóm") {
+            scopeBadgeText = `<span class="text-[8px] px-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 rounded font-semibold">👥 Nhóm</span>`;
+          } else if (task.scope === "Tổ chức") {
+            scopeBadgeText = `<span class="text-[8px] px-1 bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-400 rounded font-semibold">🏛️ Tổ chức</span>`;
+          }
+
+          const item = document.createElement('div');
+          item.className = "flex items-center justify-between p-2.5 bg-white dark:bg-slate-800 rounded-xl shadow-xs border border-slate-100 dark:border-slate-700 hover:border-primary-400 transition-all";
+          item.innerHTML = `
+            <div class="flex-1 min-w-0 pr-3">
+              <div class="flex items-center gap-1">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wide">${escapeHTML(task.category)}</span>
+                ${scopeBadgeText}
+              </div>
+              <h4 class="font-semibold text-xs text-slate-800 dark:text-slate-100 truncate">${escapeHTML(task.name)}</h4>
+              <p class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHTML(task.description || 'Không mô tả')}</p>
+            </div>
+            <div class="flex items-center space-x-2 flex-shrink-0">
+              <span class="text-[10px] font-semibold ${pColor}">${task.priority}</span>
+              <button onclick="editTask('${task.id}')" class="w-7 h-7 bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 text-slate-500 rounded-lg flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-pen text-[10px]"></i>
+              </button>
+            </div>
+          `;
+          listContainer.appendChild(item);
+        });
+
+        // Add additional quick creation action helper inside list
+        const addHelper = document.createElement('div');
+        addHelper.className = "pt-2 text-center";
+        addHelper.innerHTML = `
+          <button onclick="openTaskModalWithDate('${dateStr}')" class="text-xs text-primary-600 hover:text-primary-700 font-bold transition-all">
+            + Thêm việc mới cho ngày này
+          </button>
+        `;
+        listContainer.appendChild(addHelper);
+      }
+    }
+
+    function closeCalendarDrawer() {
+      document.getElementById('calendar-day-drawer').classList.add('hidden');
+    }
+
+    function openTaskModalWithDate(dateStr) {
+      openTaskModal();
+      document.getElementById('task-startDate').value = dateStr;
+      document.getElementById('task-dueDate').value = dateStr;
+    }
+
+    // --- TAB-SPECIFIC 5: BÁO CÁO (PERFORMANCE) ---
+    function renderReports() {
+      const total = tasks.length;
+      if (total === 0) {
+        document.getElementById('report-efficiency-index').innerText = "0%";
+        document.getElementById('report-efficiency-pct').innerText = "0%";
+        document.getElementById('report-efficiency-progress').style.width = "0%";
+        document.getElementById('report-efficiency-rating').innerText = "Chưa có dữ liệu";
+        return;
+      }
+
+      const completed = tasks.filter(t => t.status === 'Hoàn thành').length;
+      const doing = tasks.filter(t => t.status === 'Đang làm').length;
+      const paused = tasks.filter(t => t.status === 'Tạm hoãn').length;
+      const unstarted = tasks.filter(t => t.status === 'Chưa bắt đầu').length;
+
+      // CPI Calculation: (Completed / Total) * 100
+      const efficiency = Math.round((completed / total) * 100);
+
+      // Render index text and progress
+      document.getElementById('report-efficiency-index').innerText = `${efficiency}%`;
+      document.getElementById('report-efficiency-pct').innerText = `${efficiency}%`;
+      document.getElementById('report-efficiency-progress').style.width = `${efficiency}%`;
+
+      // Set performance rank text
+      let rankText = "Khởi đầu tốt";
+      let rankColor = "text-slate-400";
+      if (efficiency >= 85) {
+        rankText = "Xuất Sắc 🏆";
+        rankColor = "text-emerald-500";
+      } else if (efficiency >= 60) {
+        rankText = "Tốt & Hiệu Quả 👍";
+        rankColor = "text-primary-500";
+      } else if (efficiency >= 35) {
+        rankText = "Trung Bình ⚡";
+        rankColor = "text-amber-500";
+      } else {
+        rankText = "Cần Nỗ Lực Gấp ⚠️";
+        rankColor = "text-rose-500";
+      }
+
+      const ratingEl = document.getElementById('report-efficiency-rating');
+      ratingEl.innerText = rankText;
+      ratingEl.className = `text-sm font-bold ${rankColor}`;
+
+      // Set highlighted quick facts
+      document.getElementById('rep-ontime').innerText = `${completed} việc`;
+      document.getElementById('rep-doing').innerText = `${doing} việc`;
+      document.getElementById('rep-paused').innerText = `${paused} việc`;
+
+      // 1. Update Detailed Scope Progress in Reports Tab
+      const scopes = ["Cá nhân", "Nhóm", "Tổ chức"];
+      const scopeMapping = {
+        "Cá nhân": { countId: "rep-scope-personal-count", pctId: "rep-scope-personal-pct", barId: "rep-scope-personal-bar" },
+        "Nhóm": { countId: "rep-scope-group-count", pctId: "rep-scope-group-pct", barId: "rep-scope-group-bar" },
+        "Tổ chức": { countId: "rep-scope-org-count", pctId: "rep-scope-org-pct", barId: "rep-scope-org-bar" }
+      };
+
+      scopes.forEach(sc => {
+        const scTasks = tasks.filter(t => t.scope === sc);
+        const scTotal = scTasks.length;
+        const scDone = scTasks.filter(t => t.status === "Hoàn thành").length;
+        const scPct = scTotal > 0 ? Math.round((scDone / scTotal) * 100) : 0;
+
+        const uiMap = scopeMapping[sc];
+        if (uiMap) {
+          document.getElementById(uiMap.countId).innerText = `${scDone}/${scTotal} hoàn thành`;
+          document.getElementById(uiMap.pctId).innerText = `${scPct}%`;
+          document.getElementById(uiMap.barId).style.width = `${scPct}%`;
+        }
+      });
+
+      // Priority split calculations
+      const priorityStats = {
+        'Cao': { total: 0, done: 0, doing: 0 },
+        'Trung bình': { total: 0, done: 0, doing: 0 },
+        'Thấp': { total: 0, done: 0, doing: 0 }
+      };
+
+      tasks.forEach(t => {
+        if (priorityStats[t.priority]) {
+          priorityStats[t.priority].total++;
+          if (t.status === 'Hoàn thành') priorityStats[t.priority].done++;
+          if (t.status === 'Đang làm') priorityStats[t.priority].doing++;
+        }
+      });
+
+      // Update High Priority graphics
+      const highTotal = priorityStats['Cao'].total;
+      const highDone = priorityStats['Cao'].done;
+      const highDoing = priorityStats['Cao'].doing;
+      document.getElementById('rep-pri-high-txt').innerText = `${highDone}/${highTotal} hoàn thành`;
+      
+      const highDonePct = highTotal > 0 ? (highDone / highTotal) * 100 : 0;
+      const highDoingPct = highTotal > 0 ? (highDoing / highTotal) * 100 : 0;
+      document.getElementById('rep-pri-high-done').style.width = `${highDonePct}%`;
+      document.getElementById('rep-pri-high-doing').style.width = `${highDoingPct}%`;
+
+      // Update Medium Priority graphics
+      const medTotal = priorityStats['Trung bình'].total;
+      const medDone = priorityStats['Trung bình'].done;
+      const medDoing = priorityStats['Trung bình'].doing;
+      document.getElementById('rep-pri-med-txt').innerText = `${medDone}/${medTotal} hoàn thành`;
+
+      const medDonePct = medTotal > 0 ? (medDone / medTotal) * 100 : 0;
+      const medDoingPct = medTotal > 0 ? (medDoing / medTotal) * 100 : 0;
+      document.getElementById('rep-pri-med-done').style.width = `${medDonePct}%`;
+      document.getElementById('rep-pri-med-doing').style.width = `${medDoingPct}%`;
+
+      // Update Low Priority graphics
+      const lowTotal = priorityStats['Thấp'].total;
+      const lowDone = priorityStats['Thấp'].done;
+      const lowDoing = priorityStats['Thấp'].doing;
+      document.getElementById('rep-pri-low-txt').innerText = `${lowDone}/${lowTotal} hoàn thành`;
+
+      const lowDonePct = lowTotal > 0 ? (lowDone / lowTotal) * 100 : 0;
+      const lowDoingPct = lowTotal > 0 ? (lowDoing / lowTotal) * 100 : 0;
+      document.getElementById('rep-pri-low-done').style.width = `${lowDonePct}%`;
+      document.getElementById('rep-pri-low-doing').style.width = `${lowDoingPct}%`;
+
+      // Category / Tag based Performance breakdown list
+      const catsMap = {};
+      tasks.forEach(t => {
+        if (!catsMap[t.category]) {
+          catsMap[t.category] = { total: 0, done: 0 };
+        }
+        catsMap[t.category].total++;
+        if (t.status === 'Hoàn thành') {
+          catsMap[t.category].done++;
+        }
+      });
+
+      const catPerformancesList = document.getElementById('rep-categories-bar-list');
+      catPerformancesList.innerHTML = '';
+
+      Object.keys(catsMap).forEach(catName => {
+        const item = catsMap[catName];
+        const pct = Math.round((item.done / item.total) * 100);
+
+        let barColor = "bg-primary-500";
+        if (pct >= 80) barColor = "bg-emerald-500";
+        else if (pct < 40) barColor = "bg-rose-500";
+
+        const barRow = document.createElement('div');
+        barRow.className = "space-y-1.5";
+        barRow.innerHTML = `
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">${escapeHTML(catName)}</span>
+            <span class="font-bold text-slate-500">${pct}% (${item.done}/${item.total} việc)</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
+            <div class="${barColor} h-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        `;
+        catPerformancesList.appendChild(barRow);
+      });
+    }
+
+    // --- FORM MODAL ACTIONS: CREATE & EDIT ---
+    function toggleScopeInputs() {
+      const scopeVal = document.getElementById('task-scope').value;
+      const deptInputCol = document.getElementById('col-dept-input');
+      const assigneesRow = document.getElementById('row-assignees-input');
+
+      if (scopeVal === 'Cá nhân') {
+        deptInputCol.classList.add('hidden');
+        assigneesRow.classList.add('hidden');
+        document.getElementById('task-department').removeAttribute('required');
+      } else if (scopeVal === 'Nhóm') {
+        deptInputCol.classList.add('hidden');
+        assigneesRow.classList.remove('hidden');
+        document.getElementById('task-department').removeAttribute('required');
+      } else if (scopeVal === 'Tổ chức') {
+        deptInputCol.classList.remove('hidden');
+        assigneesRow.classList.remove('hidden');
+        document.getElementById('task-department').setAttribute('required', 'true');
+      }
+    }
+
+    function openTaskModal() {
+      // Clear form values first
+      document.getElementById('task-id').value = '';
+      document.getElementById('task-name').value = '';
+      document.getElementById('task-description').value = '';
+      document.getElementById('task-startDate').value = '2026-06-15';
+      document.getElementById('task-dueDate').value = '2026-06-16';
+      document.getElementById('task-priority').value = 'Trung bình';
+      document.getElementById('task-status').value = 'Đang làm';
+      document.getElementById('task-category').value = '';
+      document.getElementById('task-notes').value = '';
+      
+      // Clear Scope values
+      document.getElementById('task-scope').value = 'Cá nhân';
+      document.getElementById('task-assignees').value = '';
+      document.getElementById('task-department').value = '';
+
+      toggleScopeInputs();
+
+      document.getElementById('modal-title').innerText = "Thêm Công Việc Mới";
+      document.getElementById('task-modal').classList.remove('hidden');
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal').classList.add('hidden');
+    }
+
+    function saveTask(event) {
+      event.preventDefault();
+
+      const id = document.getElementById('task-id').value;
+      const name = document.getElementById('task-name').value.trim();
+      const description = document.getElementById('task-description').value.trim();
+      const scope = document.getElementById('task-scope').value;
+      const department = scope === 'Tổ chức' ? document.getElementById('task-department').value.trim() : '';
+      const assignees = scope !== 'Cá nhân' ? document.getElementById('task-assignees').value.trim() : '';
+      const startDate = document.getElementById('task-startDate').value;
+      const dueDate = document.getElementById('task-dueDate').value;
+      const priority = document.getElementById('task-priority').value;
+      const status = document.getElementById('task-status').value;
+      const category = document.getElementById('task-category').value.trim();
+      const notes = document.getElementById('task-notes').value.trim();
+
+      // Simple Validation
+      if (dueDate < startDate) {
+        showToast("Lỗi: Hạn hoàn thành không thể trước ngày bắt đầu!", false);
+        return;
+      }
+
+      if (id) {
+        // Edit flow
+        const idx = tasks.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          tasks[idx] = { id, name, description, scope, department, assignees, startDate, dueDate, priority, status, category, notes };
+          showToast("Đã cập nhật công việc thành công! 📝");
+        }
+      } else {
+        // Create flow
+        const newTask = {
+          id: 'task-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          name, description, scope, department, assignees, startDate, dueDate, priority, status, category, notes
+        };
+        tasks.push(newTask);
+        showToast("Đã thêm công việc mới thành công! 🎉");
+      }
+
+      saveToLocalStorage();
+      closeTaskModal();
+      
+      // Refresh active tab views
+      switchTab(currentTab);
+    }
+
+    function editTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      document.getElementById('task-id').value = task.id;
+      document.getElementById('task-name').value = task.name;
+      document.getElementById('task-description').value = task.description;
+      
+      // Set Scope properties
+      document.getElementById('task-scope').value = task.scope || 'Cá nhân';
+      document.getElementById('task-assignees').value = task.assignees || '';
+      document.getElementById('task-department').value = task.department || '';
+      toggleScopeInputs();
+
+      document.getElementById('task-startDate').value = task.startDate;
+      document.getElementById('task-dueDate').value = task.dueDate;
+      document.getElementById('task-priority').value = task.priority;
+      document.getElementById('task-status').value = task.status;
+      document.getElementById('task-category').value = task.category;
+      document.getElementById('task-notes').value = task.notes || '';
+
+      document.getElementById('modal-title').innerText = "Chỉnh Sửa Công Việc";
+      
+      // If modal opens from calendar details, hide details drawer to prevent overlap
+      closeCalendarDrawer();
+
+      document.getElementById('task-modal').classList.remove('hidden');
+    }
+
+    function deleteTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      openConfirmModal(
+        "Xóa công việc",
+        `Bạn có chắc chắn muốn xóa nhiệm vụ "${task.name}" không?`,
+        function() {
+          tasks = tasks.filter(t => t.id !== id);
+          saveToLocalStorage();
+          showToast("Đã xóa công việc khỏi PlanFlow! 🗑️");
+          switchTab(currentTab);
+        }
+      );
+    }
+
+    // --- HELPER UTILITIES ---
+    function getMondayOfCurrentWeek(d) {
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1); // adjust when day is sunday
+      return new Date(d.setDate(diff));
+    }
+
+    function formatDateISO(date) {
+      const year = date.getFullYear();
+      let month = '' + (date.getMonth() + 1);
+      let day = '' + date.getDate();
+
+      if (month.length < 2) month = '0' + month;
+      if (day.length < 2) day = '0' + day;
+
+      return [year, month, day].join('-');
+    }
+
+    function formatViDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatViDateShort(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    // Prevent script injection XSS
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[tag] || tag)
+      );
+    }
+  </script>
+</body>
+</html>
